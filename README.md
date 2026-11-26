@@ -18,30 +18,44 @@ Built as a learning / portfolio project — but the architecture is the real thi
 ## Architecture
 
 ```
-                ┌────────────┐      every 10s: "who is due?"
-                │ Scheduler  │──────────────┐
-                └────────────┘              ▼
-                                   ┌─────────────────┐
-                                   │  Redis (BullMQ)  │   job queue
-                                   └─────────────────┘
-                                      ▲           │
-              lock per monitor        │           ▼
-                ┌────────────┐   ┌────────────┐ ┌────────────┐
-                │  Worker N  │...│  Worker 2  │ │  Worker 1  │   HTTP checks
-                └────────────┘   └────────────┘ └────────────┘
-                                        │
-                                        ▼
-                                 ┌────────────┐
-                                 │  MongoDB   │  monitors / checks / incidents / users
-                                 └────────────┘
-                                        ▲
-                                        │ REST API (Express + JWT)
-                                 ┌────────────┐
-                                 │  Frontend  │  React + Vite + Tailwind
-                                 └────────────┘
+                   reads due monitors & updates lastEnqueuedAt
+  ┌──────────────────────┐◀───────────────────────────────────────┐
+  │ Scheduler            │                                        ▼
+  │ (scheduler-queue.js) │                                ┌──────────────┐
+  └──────────┬───────────┘                                │   MongoDB    │
+             │ enqueues { monitorId, scheduledAt } (10s)  │              │
+             ▼                                            │ • users      │
+  ┌──────────────────────┐                                │ • monitors   │
+  │ Redis                │                                │ • checks     │
+  │ • BullMQ ("checks")  │                                │ • incidents  │
+  │ • lock:<monitorId>   │◀── SET NX PX / Lua DEL ─┐      └──────▲───▲───┘
+  └──────────┬───────────┘                         │             │   │
+             │ pops jobs (WORKER_CONCURRENCY)      │             │   │ reads/writes
+             ▼                                     │             │   │
+  ┌────────────────────────────────────────────────┴──┐          │   │
+  │ Workers (worker.js × N)                           │──────────┘   │
+  │ • WORKER_ID, WORKER_REGION, LOCK_TTL_MS           │              │
+  └──────────────────────────┬────────────────────────┘              │
+                             │ HTTP(S) probe (axios)                 │ queries
+                             ▼                                       │
+                    ┌─────────────────┐                              │
+                    │  Target URLs    │                              │
+                    └─────────────────┘                              │
+                                                                     │
+  ┌──────────────────────┐   REST + JWT (:4000)   ┌──────────────────┴───┐
+  │ Dashboard            │───────────────────────▶│ Express API          │
+  │ (React + Vite :5173) │◀───────────────────────│ (server.js)          │
+  └──────────────────────┘                        └──────────────────────┘
 ```
 
-**Why a queue instead of a simple loop?** Because it decouples *deciding* what to check from *doing* the check. The scheduler stays tiny, and check capacity scales horizontally — just start more workers. Redis locks make extra workers safe (two workers grabbing the same job results in exactly one check).
+Four independent processes work together:
+
+1. **Scheduler (`scheduler-queue.js`)** — Polls MongoDB every 10s for active monitors whose `intervalSeconds` has elapsed since `lastEnqueuedAt`, pushes `{ monitorId, scheduledAt }` jobs into the BullMQ `checks` queue in Redis, and updates `lastEnqueuedAt` in MongoDB.
+2. **Workers (`worker.js`)** — Consume jobs from BullMQ (`WORKER_CONCURRENCY`). Before running a check, a worker acquires `lock:<monitorId>` in Redis with a unique `${WORKER_ID}:${uuid}` token (`SET NX PX LOCK_TTL_MS`), probes the target URL with `axios`, saves the `Check` document (including `region`, `workerId`, `scheduledAt`, `startedAt`, and `responseMs`) plus `Monitor`/`Incident` updates in MongoDB, and releases its lock in `finally` using an atomic Lua compare-and-delete script.
+3. **API Server (`server.js`)** — Serves the Express REST API on `:4000` (health check, JWT auth, and user-scoped monitor, uptime, check, and incident endpoints) backed by MongoDB.
+4. **Dashboard (`dashboard/`)** — React + Vite + Tailwind app on `:5173` that talks to the Express API over HTTP + Bearer JWT and refreshes every 30s to display uptime windows, response-time charts, recent checks (with region, worker, and queue wait), and incidents.
+
+**Why a queue instead of a single loop?** It decouples *deciding* what is due from *running* the HTTP check. The scheduler stays lightweight, check capacity scales horizontally by adding workers (across regions via `WORKER_REGION`), and token-verified Redis locks ensure concurrent workers never duplicate a check or delete another worker's lock.
 
 ## Tech stack
 

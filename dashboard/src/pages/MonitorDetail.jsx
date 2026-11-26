@@ -10,7 +10,7 @@ import CheckTable from '../components/CheckTable';
 import IncidentList from '../components/IncidentList';
 import { getQueueDelayMs } from '../utils/checkMetrics';
 // backend calls
-import { getMonitors, getUptime, getChecks, getIncidents, deleteMonitor } from '../services/api';
+import { getMonitors, getUptime, getChecks, getIncidents, deleteMonitor, API_URL, POLL_INTERVAL_MS } from '../services/api';
 
 // uptime number ko "99.98%" banao, null ho to "—" (matlab abhi data nahi)
 function formatUptime(value) {
@@ -71,7 +71,7 @@ function MonitorDetail() {
         setIncidents(incidentsData);
       } catch (err) {
         console.log('Error:', err);
-        setError('Could not load monitor data. Is the backend running on port 4000?');
+        setError(`Could not load monitor data. Is the backend running at ${API_URL}?`);
       } finally {
         setLoading(false);
       }
@@ -79,7 +79,7 @@ function MonitorDetail() {
     loadAll();
 
     // har 30s mein fresh data — status, chart, incidents live rahenge
-    const timer = setInterval(loadAll, 30000);
+    const timer = setInterval(loadAll, POLL_INTERVAL_MS);
     // page chhodte waqt timer band (cleanup)
     return () => clearInterval(timer);
   }, [id]); // id badle to sab dobara laao

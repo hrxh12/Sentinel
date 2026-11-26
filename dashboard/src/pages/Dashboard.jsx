@@ -7,7 +7,7 @@ import Navbar from '../components/Navbar';
 import MonitorCard from '../components/MonitorCard';
 import AddMonitorModal from '../components/AddMonitorModal';
 // getMonitors = list laao, clearToken = logout, getUser = navbar mein naam ke liye
-import { getMonitors, clearToken, getUser } from '../services/api';
+import { getMonitors, clearToken, getUser, API_URL, POLL_INTERVAL_MS } from '../services/api';
 
 // dashboard page (/dashboard) — asli backend se monitors dikhata hai
 function Dashboard() {
@@ -36,7 +36,7 @@ function Dashboard() {
         setError('');
       } catch (err) {
         console.log('Error:', err);
-        setError('Could not load monitors. Is the backend running on port 4000?');
+        setError(`Could not load monitors. Is the backend running at ${API_URL}?`);
       } finally {
         // finally = success ho ya error, loading khatam
         setLoading(false);
@@ -45,7 +45,7 @@ function Dashboard() {
     loadMonitors();
 
     // har 30s mein dobara laao — status/uptime bina refresh ke live update honge
-    const timer = setInterval(loadMonitors, 30000);
+    const timer = setInterval(loadMonitors, POLL_INTERVAL_MS);
     // cleanup: useEffect se return kiya function tab chalta hai jab component hatta hai
     // — timer band karo, warna page chhodne ke baad bhi chalta rahega (memory leak)
     return () => clearInterval(timer);
