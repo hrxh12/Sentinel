@@ -2,6 +2,7 @@
 import { useState } from 'react';
 // Link = navigate karne wala <a>, useNavigate = code se page badalne ka hook
 import { Link, useNavigate } from 'react-router-dom';
+import BrandMark from '../components/BrandMark';
 
 import { signup, saveToken, saveUser } from '../services/api';
 
@@ -48,9 +49,8 @@ function Signup() {
     // poori screen — card ko beech mein rakho (flex + items-center + justify-center)
     <div className="min-h-screen bg-neutral-950 text-neutral-200 flex flex-col items-center justify-center px-4 py-12">
       {/* upar chhota logo — click karke home wapas */}
-      <Link to="/" className="flex items-center gap-2.5 mb-8">
-        <span className="w-2.5 h-2.5 rounded-full bg-green-500"></span>
-        <span className="text-lg font-semibold text-white">Sentinel</span>
+      <Link to="/" className="mb-8">
+        <BrandMark />
       </Link>
 
       {/* card */}

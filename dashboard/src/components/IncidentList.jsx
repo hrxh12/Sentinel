@@ -18,7 +18,7 @@ function IncidentList({ incidents }) {
   if (incidents.length === 0) {
     return (
       <p className="text-sm text-neutral-500 py-6 text-center">
-        No incidents yet. Smooth sailing 🎉
+        No incidents recorded yet.
       </p>
     );
   }

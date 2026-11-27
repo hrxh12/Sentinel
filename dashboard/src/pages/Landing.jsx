@@ -2,22 +2,37 @@
 import { Link } from 'react-router-dom';
 // upar wala navbar (right side ka content hum children mein bhejte hain)
 import Navbar from '../components/Navbar';
+import BrandMark from '../components/BrandMark';
 
 // landing page ke 3 features — data alag rakha taaki JSX saaf rahe
-// icon = simple emoji (koi icon library nahi chahiye)
 const FEATURES = [
   {
-    icon: '🌍',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true" className="w-5 h-5">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18" />
+      </svg>
+    ),
     title: 'Distributed checking',
     text: 'Every check runs from multiple independent workers, so one slow region never decides your fate.',
   },
   {
-    icon: '🔕',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="w-5 h-5">
+        <path d="M12 3l7 3v5c0 4.5-3 8.4-7 10-4-1.6-7-5.5-7-10V6l7-3Z" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>
+    ),
     title: 'No false alarms',
     text: 'A site is only marked down when checks agree. Flapping detection keeps 3am pages honest.',
   },
   {
-    icon: '📈',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="w-5 h-5">
+        <path d="M3 3v18h18" />
+        <path d="m7 15 4-4 3 3 5-6" />
+      </svg>
+    ),
     title: 'Real uptime SLAs',
     text: 'True 24h / 7d / 30d uptime computed from raw checks — not marketing-friendly rounding.',
   },
@@ -50,12 +65,20 @@ function Landing() {
       {/* HERO — page ka main hissa. flex-1 = bachi jagah le lo */}
       <main className="flex-1">
         <section className="max-w-4xl mx-auto px-6 pt-24 pb-20 text-center">
-          {/* "all systems operational" badge — dhadakta hua hara dot */}
-          <div className="inline-flex items-center gap-2 border border-neutral-800 bg-neutral-900 rounded-full px-3.5 py-1.5 text-sm text-neutral-400 mb-8">
-            <span className="relative flex w-2 h-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-green-500 animate-ping opacity-75"></span>
-              <span className="relative inline-flex w-2 h-2 rounded-full bg-green-500"></span>
-            </span>
+          {/* "all systems operational" badge */}
+          <div className="inline-flex items-center gap-2 border border-neutral-800 bg-neutral-900 rounded-lg px-3.5 py-1.5 text-sm text-neutral-400 mb-8">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="w-3.5 h-3.5 text-green-500"
+            >
+              <path d="M3 12h4l2.5-6 4 12 2.5-6h5" />
+            </svg>
             All systems operational
           </div>
 
@@ -103,7 +126,9 @@ function Landing() {
                 className="bg-neutral-900 border border-neutral-800 rounded-xl p-6 hover:border-neutral-700 transition-colors"
               >
                 {/* icon */}
-                <div className="text-2xl mb-3">{feature.icon}</div>
+                <div className="w-9 h-9 rounded-lg border border-neutral-800 bg-neutral-950 flex items-center justify-center text-green-500 mb-4">
+                  {feature.icon}
+                </div>
                 {/* title */}
                 <h3 className="font-semibold text-white mb-1.5">{feature.title}</h3>
                 {/* description */}
@@ -118,10 +143,7 @@ function Landing() {
       <footer className="border-t border-neutral-800 px-6 py-8">
         <div className="max-w-5xl mx-auto flex items-center justify-between flex-wrap gap-4 text-sm text-neutral-500">
           {/* left: mini logo */}
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-green-500"></span>
-            <span>Sentinel</span>
-          </div>
+          <BrandMark size="sm" />
           {/* right: copyright */}
           <span>© {new Date().getFullYear()} Sentinel. Built as a portfolio project.</span>
         </div>

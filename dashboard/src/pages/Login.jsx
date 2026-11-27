@@ -1,6 +1,7 @@
 // login page — ab ASLI auth: backend se token milta hai
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import BrandMark from '../components/BrandMark';
 // login = backend call, saveToken = token localStorage mein bachao
 import { login, saveToken, saveUser } from '../services/api';
 
@@ -37,9 +38,8 @@ function Login() {
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-200 flex flex-col items-center justify-center px-4 py-12">
       {/* upar chhota logo — click karke home wapas */}
-      <Link to="/" className="flex items-center gap-2.5 mb-8">
-        <span className="w-2.5 h-2.5 rounded-full bg-green-500"></span>
-        <span className="text-lg font-semibold text-white">Sentinel</span>
+      <Link to="/" className="mb-8">
+        <BrandMark />
       </Link>
 
       {/* card */}
